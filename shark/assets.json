@@ -1,0 +1,10 @@
+{
+  "qwen3-1.7b": {"repo_id": "Qwen/Qwen3-1.7B", "repo_type": "model", "revision": "70d244cc86ccca08cf5af4e1e306ecf908b1ad5e"},
+  "qwen3-4b": {"repo_id": "Qwen/Qwen3-4B", "repo_type": "model", "revision": "1cfa9a7208912126459214e8b04321603b3df60c"},
+  "qwen3-8b": {"repo_id": "Qwen/Qwen3-8B", "repo_type": "model", "revision": "b968826d9c46dd6066d109eabc6255188de91218"},
+  "qwen3-32b": {"repo_id": "Qwen/Qwen3-32B", "repo_type": "model", "revision": "9216db5781bf21249d130ec9da846c4624c16137"},
+  "qwen3-30b-a3b": {"repo_id": "Qwen/Qwen3-30B-A3B", "repo_type": "model", "revision": "ad44e777bcd18fa416d9da3bd8f70d33ebb85d39"},
+  "granite-4.1-3b": {"repo_id": "ibm-granite/granite-4.1-3b", "repo_type": "model", "revision": "c0650403e44e78ec0262dab1c90914c65b196c4e"},
+  "llama-3.2-3b": {"repo_id": "meta-llama/Llama-3.2-3B-Instruct", "repo_type": "model", "revision": "0cb88a4f764b7a12671c53f0838cd831a0843b95", "gated": true},
+  "toolhop": {"repo_id": "bytedance-research/ToolHop", "repo_type": "dataset", "revision": "b439d7279af359fda46e8117ae4f0245b75f5c6b", "allow_patterns": ["data/ToolHop.json", "README.md", "LICENSE"]}
+}

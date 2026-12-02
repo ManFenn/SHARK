@@ -1,0 +1,37 @@
+{
+  "model_seed": 0,
+  "executor": "Qwen/Qwen3-4B",
+  "toolsandbox": {
+    "tasks": 91,
+    "teacher": "Qwen/Qwen3-32B",
+    "rounds": 3,
+    "head_recipe": "Positive-hard",
+    "feature_prompt": "routing",
+    "ridge": 0.001,
+    "semantic_prior_scale": 0.1,
+    "maximum_actions": 8,
+    "renderer": "adaptive",
+    "temperature": 0.1,
+    "user_mode": "auto"
+  },
+  "toolhop": {
+    "tasks": 990,
+    "teacher": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+    "maximum_turns": 9,
+    "maximum_generation_tokens": 1024,
+    "temperature": 0.1
+  },
+  "bfcl_head": {
+    "stream_seed": 20260719,
+    "updates": [3, 16, 76],
+    "supervision": "fixed reference-prefix targets",
+    "feature_prompt": "raw",
+    "ridge": 0.001,
+    "prior": "zero",
+    "startup_prefix_rows": 514,
+    "per_nonempty_update_discount": 0.9,
+    "empty_release_head_unchanged": true,
+    "maximum_actions": 12
+  },
+  "bfcl_executor": {"renderer": "full-plan-prior", "temperature": 0.0}
+}

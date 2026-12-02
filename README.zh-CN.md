@@ -1,0 +1,68 @@
+# [AAAI 2027] SHARK: A Sequential Head for Agentic Roadmaps over Evolving ToolKits
+
+[English](README.md) | **简体中文**
+
+[论文 PDF](SHARK.pdf)
+
+SHARK 给冻结的工具调用模型加上一个顺序规划头。新增工具时，可以用递归最小二乘更新规划头，无需回放旧任务。
+
+## 本章核心idea
+
+![论文图 1。SHARK 从执行器验证过的计划中学习，并在引入新工具时扩展解析规划头。](assets/shark-overview.png)
+
+1. **教师提案，学生验证。** 外部教师提出候选工具序列。冻结的学生模型把每条去重后的候选当作参考，在环境里实际执行任务，再由评测环境给执行轨迹打分。Positive-hard 对每个任务只保留得分最高且为正的候选计划。
+2. **拟合规划头。** 每个工具对应一个独立的动作 token。把选中的计划拆成「已规划的前缀 → 下一个动作」训练样本，最后一项预测计划结束。SHARK 基于学生模型的冻结特征，用岭回归拟合 ACIL head。
+3. **先规划，再执行。** ACIL head 用冻结的学生模型主干预测工具序列。同一个学生模型再用原有的语言模型头执行任务，计划只作参考。执行器仍自行生成参数，并可根据工具返回调整计划。部署时不需要教师。
+
+![论文图 2。规划头预测工具路线，原生语言模型头参考路线执行任务。](assets/shark-inference.png)
+
+**小例子。** 以设置提醒为例，SHARK 查表把动作 token 换成工具名，再把路线提示拼到用户消息末尾。下面的编号仅作示意，提示也作了简写。
+
+```text
+动作 token: <|action_0017|> -> <|action_0004|> -> <|action_plan_end|>
+查表结果:    datetime_info_to_timestamp -> add_reminder
+
+<ACTION_GUIDANCE>
+Likely tool pipeline: datetime_info_to_timestamp -> add_reminder
+Treat this as a non-binding global plan, not a script.
+</ACTION_GUIDANCE>
+```
+
+路线只给执行器一个提示，不直接发起工具调用。不同框架只需传入这段文本，原有的工具执行流程不变。
+
+## 快速开始
+
+在仓库根目录或 `SHARK-code.zip` 解压后的目录中运行，需要 Python 3.11。
+
+```bash
+python3.11 -m venv .venv
+source .venv/bin/activate
+python -m pip install -e '.[download]'
+
+export SHARK_ASSETS=/path/to/shark-assets
+shark-assets qwen3-4b toolhop --download --root "$SHARK_ASSETS"
+shark-data toolhop --path "$SHARK_ASSETS/toolhop/data/ToolHop.json"
+```
+
+模型和 ToolHop 数据从 Hugging Face 下载。运行 `shark-assets --list` 查看可下载的模型。加载 ToolSandbox 请按 [ToolSandbox 环境配置](docs/ASSETS.md#toolsandbox-export-environment)操作。
+
+## 实验复现
+
+| Benchmark | 数据与运行入口 |
+|---|---|
+| ToolHop | 论文实验使用 990 道任务。见 [ToolHop 实验](docs/NATIVE_RUNS.md#toolhop)。 |
+| ToolSandbox | 91 个开放全部工具的场景。见 [ToolSandbox 实验](docs/NATIVE_RUNS.md#toolsandbox)。 |
+| BFCL-stream | 基于 BFCL v4 multi-turn base 构建的持续工具学习数据流。见 [BFCL 实验](docs/NATIVE_RUNS.md#bfcl)。 |
+
+下载 [BFCL-stream.zip](https://github.com/ManFenn/SHARK/releases/download/BFCL-stream/BFCL-stream.zip)，其中包含固定的会话划分与三套更新安排。三套安排共享同一个初始阶段，后续工具分 **3、16 或 76 次**引入。不需要另下 BFCL 原始数据。
+
+```bash
+unzip BFCL-stream.zip -d "$SHARK_ASSETS"
+shark-data bfcl --path "$SHARK_ASSETS/BFCL-stream" --updates 3
+```
+
+将 `--updates` 改为 `16` 或 `76` 可切换设置。[复现指南](docs/NATIVE_RUNS.md)提供原版实验入口和一套 `seed=0` 配置。数据划分与统计口径见 [BFCL-stream 说明](docs/BFCL_STREAM.md)。
+
+## 许可证
+
+SHARK 代码采用 [MIT 许可证](LICENSE)。BFCL-stream 保留[上游数据许可](NOTICE.md)。

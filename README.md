@@ -1,0 +1,68 @@
+# [AAAI 2027] SHARK: A Sequential Head for Agentic Roadmaps over Evolving ToolKits
+
+**English** | [简体中文](README.zh-CN.md)
+
+[Paper (PDF)](SHARK.pdf)
+
+SHARK adds a sequential planning head to a frozen tool-calling LLM. The planning head can learn newly released tools through recursive least squares without replaying earlier tasks.
+
+## Core Idea
+
+![Figure 1 from the paper. SHARK learns from executor-validated plans and extends its analytic head as new tools arrive.](assets/shark-overview.png)
+
+1. **Propose and verify.** An external teacher proposes tool sequences. The frozen student uses each distinct candidate as a guide while executing the task. The environment scores the resulting rollout. Positive-hard keeps the highest-scoring candidate per task if its score is positive.
+2. **Fit the planning head.** Each tool maps to one auxiliary action token. The selected plan yields prefix-to-next-action targets, including a plan-end target. SHARK fits the ACIL head by ridge regression on the student's frozen features.
+3. **Plan, then execute.** The ACIL head uses the frozen student backbone to predict a tool sequence. The same student uses its native LM head to execute the task, treating the plan as advice. It still generates arguments and can revise the plan based on tool observations. The teacher is not needed at deployment.
+
+![Figure 2 from the paper. The action head predicts a roadmap, and the native LM head executes the task with that roadmap as guidance.](assets/shark-inference.png)
+
+**Example.** For a reminder task, SHARK looks up the action tokens in its tool registry and appends the rendered roadmap to the user message. The token IDs are illustrative and the prompt is shortened.
+
+```text
+Tokens: <|action_0017|> -> <|action_0004|> -> <|action_plan_end|>
+Lookup: datetime_info_to_timestamp -> add_reminder
+
+<ACTION_GUIDANCE>
+Likely tool pipeline: datetime_info_to_timestamp -> add_reminder
+Treat this as a non-binding global plan, not a script.
+</ACTION_GUIDANCE>
+```
+
+The roadmap is a hint, not a tool call. Different frameworks can pass it as text while keeping their own tool execution loops.
+
+## Quick Start
+
+From the repository root or the extracted `SHARK-code.zip`, use Python 3.11.
+
+```bash
+python3.11 -m venv .venv
+source .venv/bin/activate
+python -m pip install -e '.[download]'
+
+export SHARK_ASSETS=/path/to/shark-assets
+shark-assets qwen3-4b toolhop --download --root "$SHARK_ASSETS"
+shark-data toolhop --path "$SHARK_ASSETS/toolhop/data/ToolHop.json"
+```
+
+Models and ToolHop are downloaded from Hugging Face. Use `shark-assets --list` to see available models. To load ToolSandbox, follow the [ToolSandbox setup](docs/ASSETS.md#toolsandbox-export-environment).
+
+## Reproduce Experiments
+
+| Benchmark | Data and entry point |
+|---|---|
+| ToolHop | 990 tasks in the paper protocol. See the [ToolHop experiment](docs/NATIVE_RUNS.md#toolhop). |
+| ToolSandbox | 91 all-tools scenarios. See the [ToolSandbox experiment](docs/NATIVE_RUNS.md#toolsandbox). |
+| BFCL-stream | Continual tool releases derived from BFCL v4 multi-turn base. See the [BFCL experiment](docs/NATIVE_RUNS.md#bfcl). |
+
+Download [BFCL-stream.zip](https://github.com/ManFenn/SHARK/releases/download/BFCL-stream/BFCL-stream.zip) for the fixed conversation splits and all three schedules. They share one Startup and release the remaining tools in **3, 16, or 76 updates**. No separate BFCL data download is needed.
+
+```bash
+unzip BFCL-stream.zip -d "$SHARK_ASSETS"
+shark-data bfcl --path "$SHARK_ASSETS/BFCL-stream" --updates 3
+```
+
+Set `--updates` to `16` or `76` to select another schedule. The [reproduction guide](docs/NATIVE_RUNS.md) gives the original experiment entry points and one `seed=0` configuration. See the [BFCL-stream specification](docs/BFCL_STREAM.md) for split and scoring details.
+
+## License
+
+SHARK code is available under the [MIT License](LICENSE). BFCL-stream retains its [upstream license](NOTICE.md).
