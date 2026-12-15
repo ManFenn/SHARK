@@ -30,6 +30,9 @@ Treat this as a non-binding global plan, not a script.
 
 The roadmap is a hint, not a tool call. Different frameworks can pass it as text while keeping their own tool execution loops.
 
+> [!TIP]
+> **Few-shot adaptation.** SHARK's planning gains can be limited when only a few diverse, executor-validated plans are available. The frozen prefix features may span only a small part of the feature space. Ridge regularization keeps the fit well-defined but cannot supply supervision in directions the data do not cover. Collecting more diverse validated plans is more useful than repeating similar prefixes.
+
 ## Quick Start
 
 From the repository root or the extracted `SHARK-code.zip`, use Python 3.11.
