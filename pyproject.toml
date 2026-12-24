@@ -1,0 +1,41 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "shark-planner"
+version = "0.5.0"
+description = "Sequential analytic planning for frozen tool-use agents"
+readme = "README.md"
+license = {file = "LICENSE"}
+requires-python = ">=3.10"
+dependencies = ["numpy>=1.26,<3"]
+
+[project.optional-dependencies]
+models = ["torch>=2.2", "transformers>=4.51.3,<5", "accelerate>=0.30"]
+download = ["huggingface_hub>=0.34,<1"]
+dev = ["pytest>=8", "build>=1"]
+execution = ["openai>=1.17,<3"]
+toolhop = ["babel", "dicttoxml", "holidays", "numpy>=1.26,<2", "python-dateutil", "pytz", "roman", "sympy"]
+bfcl = ["mpmath==1.3.0"]
+toolsandbox = ["numpy>=1.26,<2", "polars==0.20.31", "dill==0.3.8", "StrEnum==0.4.15",
+  "rapidfuzz==3.9.3", "decorator==5.1.1", "geopy==2.4.1", "holidays==0.51", "pint==0.23",
+  "phonenumbers==8.13.39", "rouge-score==0.1.2", "networkx", "attrs", "tqdm",
+  "langchain-core==0.1.53", "openai==1.17.0", "anthropic==0.26.1", "ccy==1.3.1",
+  "docstring-parser==0.16"]
+
+[project.scripts]
+shark = "shark.reference:main"
+shark-assets = "shark.download:main"
+shark-data = "shark.data.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["shark*", "cag*", "experiments*"]
+
+[tool.setuptools.package-data]
+shark = ["assets.json", "paper-protocol.json"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
